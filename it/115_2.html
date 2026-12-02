@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>臺灣港務公司｜115年第2次電子郵件社交工程演練結果暨後續處置摘要</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Chart.js 繪製互動數據圖表 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#163A5F',
+                            900: '#0F2942',
+                            950: '#091A2B',
+                        },
+                        cyber: {
+                            500: '#0284C7',
+                            600: '#0369A1',
+                        },
+                        amberWarn: {
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        },
+                        safeGreen: {
+                            500: '#10B981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748B;
+        }
+        /* 卡片微幅懸浮效果 */
+        .stat-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(15, 41, 66, 0.08), 0 8px 10px -6px rgba(15, 41, 66, 0.04);
+        }
+        /* 列印樣式優化 */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #FFFFFF !important;
+                font-size: 12pt;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+                border: 1px solid #CBD5E1 !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyber-500 selection:text-white">
+
+    <!-- 頂部快速導覽列 (Sticky Navbar) -->
+    <nav class="sticky top-0 z-50 bg-navy-900/95 backdrop-blur-md text-white border-b border-navy-800 shadow-md no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- 左側識別標題 -->
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-cyber-500/20 border border-cyber-500/40 rounded-lg text-sky-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-bold text-base sm:text-lg tracking-wide block leading-tight">臺灣港務股份有限公司</span>
+                        <span class="text-xs text-sky-300 font-medium">資通安全演練執行摘要｜115-S2</span>
+                    </div>
+                </div>
+
+                <!-- 中間導覽連結 (桌機版) -->
+                <div class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
+                    <a href="#overview" class="px-3 py-2 rounded-lg hover:bg-navy-800 text-slate-200 hover:text-white transition">案情總覽</a>
+                    <a href="#kpi" class="px-3 py-2 rounded-lg hover:bg-navy-800 text-slate-200 hover:text-white transition">關鍵指標</a>
+                    <a href="#units" class="px-3 py-2 rounded-lg hover:bg-navy-800 text-slate-200 hover:text-white transition">各單位分析</a>
+                    <a href="#phishing-types" class="px-3 py-2 rounded-lg hover:bg-navy-800 text-slate-200 hover:text-white transition">誘騙信件解析</a>
+                    <a href="#roster" class="px-3 py-2 rounded-lg hover:bg-navy-800 text-slate-200 hover:text-white transition">受誘名冊</a>
+                    <a href="#action-plan" class="px-3 py-2 rounded-lg hover:bg-navy-800 text-slate-200 hover:text-white transition">處置與防範</a>
+                </div>
+
+                <!-- 右側列印按鈕 -->
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-cyber-500 hover:bg-cyber-600 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        <span>列印 / 匯出 PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero 檔頭區 & 公文背景總覽 -->
+    <header id="overview" class="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white pt-10 pb-14 px-4 sm:px-6 lg:px-8 border-b-4 border-cyber-500">
+        <div class="max-w-7xl mx-auto">
+            <!-- 標籤徽章 -->
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyber-500/20 text-sky-300 border border-sky-400/30">
+                    資訊安全管理執行摘要
+                </span>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                    交通部 115年度第2次社交工程演練
+                </span>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-slate-700/60 text-slate-300">
+                    總收文號：1150212645
+                </span>
+            </div>
+
+            <!-- 主標題 -->
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-snug mb-3">
+                臺灣港務股份有限公司參與交通部<br class="sm:hidden">115年度第2次電子郵件社交工程演練結果暨後續處置重點摘要
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed mb-8">
+                彙整交通部及所屬機關（構）演練報告及港務集團（含總公司、各分公司、港勤公司、土開公司）受測數據，剖析高風險誘騙手法並擬定後續教育訓練與懲處輔導機制。
+            </p>
+
+            <!-- 公文與演練基礎資訊網格 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-4">
+                    <div class="text-xs text-sky-300 font-semibold uppercase tracking-wider mb-1">來文依據與發文字號</div>
+                    <div class="text-sm font-bold text-white">交通部 115年11月19日</div>
+                    <div class="text-xs text-slate-300 mt-0.5">交科字第1155015907號函</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-4">
+                    <div class="text-xs text-sky-300 font-semibold uppercase tracking-wider mb-1">簽辦單位與承辦資訊</div>
+                    <div class="text-sm font-bold text-white">總公司 資訊處（115/11/20簽）</div>
+                    <div class="text-xs text-slate-300 mt-0.5">承辦人：薛玉歆（分機 3612）</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-4">
+                    <div class="text-xs text-sky-300 font-semibold uppercase tracking-wider mb-1">演練測試期間與信件數</div>
+                    <div class="text-sm font-bold text-white">115/08/03 ～ 115/09/24</div>
+                    <div class="text-xs text-slate-300 mt-0.5">每人寄送 10 封偽冒測試郵件</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-4">
+                    <div class="text-xs text-sky-300 font-semibold uppercase tracking-wider mb-1">受測規模對照</div>
+                    <div class="text-sm font-bold text-white">港務集團：2,217 人（22,170 封）</div>
+                    <div class="text-xs text-slate-300 mt-0.5">交通部全體：55,243 人（552,430 封）</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區塊 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Section 1: 關鍵績效指標 (KPI 摘要卡片) -->
+        <section id="kpi" class="scroll-mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-2">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-navy-900 flex items-center gap-2">
+                        <span class="w-1.5 h-6 bg-cyber-500 rounded-full inline-block"></span>
+                        一、關鍵績效指標（KPI）總覽
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">港務集團（本公司、港勤公司、土開公司合併計算）與前次演練及交通部全體平均對照</p>
+                </div>
+                <div class="inline-flex items-center gap-2 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg">
+                    <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <span>總體警訊：優於交通部平均，但較 115-1 演練略有退步</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- KPI 1: 信件開啟率 -->
+                <div class="stat-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-amber-500/10 rounded-bl-full -mr-4 -mt-4"></div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm font-semibold text-slate-600">港務集團信件開啟率</span>
+                        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-navy-900">部屬第 9 名</span>
+                    </div>
+                    <div class="flex items-baseline gap-2 mb-2">
+                        <span class="text-3xl sm:text-4xl font-black text-navy-900">0.14%</span>
+                        <span class="text-xs font-medium text-slate-500">(32次 / 30人受誘)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-amberWarn-600 bg-amber-50 px-2.5 py-1.5 rounded-lg">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                        <span>較 115-1 (0.06%, 第10名) 上升 0.08% (+19次)</span>
+                    </div>
+                </div>
+
+                <!-- KPI 2: 點選連結/開啟附件率 -->
+                <div class="stat-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-amber-500/10 rounded-bl-full -mr-4 -mt-4"></div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm font-semibold text-slate-600">點選連結 / 開啟附件率</span>
+                        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-navy-900">部屬第 8 名</span>
+                    </div>
+                    <div class="flex items-baseline gap-2 mb-2">
+                        <span class="text-3xl sm:text-4xl font-black text-navy-900">0.13%</span>
+                        <span class="text-xs font-medium text-slate-500">(29次 / 27人受誘)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-amberWarn-600 bg-amber-50 px-2.5 py-1.5 rounded-lg">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                        <span>較 115-1 (0.05%, 第10名) 上升 0.08% (+17次)</span>
+                    </div>
+                </div>
+
+                <!-- KPI 3: 總點擊次數 -->
+                <div class="stat-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-cyber-500/10 rounded-bl-full -mr-4 -mt-4"></div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm font-semibold text-slate-600">總點擊次數（開啟+點閱）</span>
+                        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-sky-50 text-cyber-600">合計指標</span>
+                    </div>
+                    <div class="flex items-baseline gap-2 mb-2">
+                        <span class="text-3xl sm:text-4xl font-black text-cyber-600">61 次</span>
+                        <span class="text-xs font-medium text-slate-500">總點擊比率 0.28%</span>
+                    </div>
+                    <div class="text-xs text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg">
+                        總公司佔 <strong>32 次</strong>（52.5%），臺中分公司佔 <strong>14 次</strong>（23.0%）
+                    </div>
+                </div>
+
+                <!-- KPI 4: 交通部全體平均對照 -->
+                <div class="stat-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-safeGreen-500/10 rounded-bl-full -mr-4 -mt-4"></div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm font-semibold text-slate-600">交通部全體平均對照</span>
+                        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-50 text-safeGreen-600">優於部屬平均</span>
+                    </div>
+                    <div class="space-y-1.5 mb-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">部屬總信件開啟率：</span>
+                            <span class="font-bold text-slate-800">0.19% <span class="text-slate-400 font-normal">(人頭1.60%)</span></span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">部屬總信件點閱率：</span>
+                            <span class="font-bold text-slate-800">0.15% <span class="text-slate-400 font-normal">(人頭1.35%)</span></span>
+                        </div>
+                    </div>
+                    <div class="text-xs text-safeGreen-600 font-semibold bg-emerald-50 px-2.5 py-1.5 rounded-lg">
+                        ✓ 本集團開啟(0.14%)與點閱(0.13%)均低於全體平均
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: 港務集團各單位演練結果與跨期比較 (115-2 vs 115-1) -->
+        <section id="units" class="scroll-mt-20">
+            <div class="mb-5">
+                <h2 class="text-xl sm:text-2xl font-bold text-navy-900 flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-cyber-500 rounded-full inline-block"></span>
+                    二、港務集團各單位演練結果與跨期比較（115-2 vs 115-1）
+                </h2>
+                <p class="text-sm text-slate-500 mt-1">高雄分公司與土開公司達成「零失誤」；基隆分公司次數減少；總公司、臺中、花蓮及港勤公司次數呈上升趨勢</p>
+            </div>
+
+            <!-- 互動圖表卡片區 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- 圖表：各單位 115-2 vs 115-1 次數對比 -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-navy-900">各單位跨期演練次數對比（115-2 vs 115-1）</h3>
+                            <p class="text-xs text-slate-500">點擊圖例可切換顯示「信件開啟」或「點選連結/開啟附件」</p>
+                        </div>
+                        <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-semibold">
+                            <button id="btnChartOpen" onclick="switchUnitChart('open')" class="px-3 py-1.5 rounded-md bg-navy-900 text-white shadow-sm transition cursor-pointer">信件開啟次數</button>
+                            <button id="btnChartClick" onclick="switchUnitChart('click')" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-navy-900 transition cursor-pointer">點閱/附件次數</button>
+                        </div>
+                    </div>
+                    <div class="relative h-72 w-full">
+                        <canvas id="unitComparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 亮點與警示單位摘要側欄 -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-base font-bold text-navy-900 mb-3 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-safeGreen-500"></span>
+                            表現績優（零失誤 / 進步單位）
+                        </h3>
+                        <div class="space-y-2.5">
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <div class="flex justify-between items-center font-bold text-sm text-emerald-900">
+                                    <span>高雄分公司（692人）</span>
+                                    <span class="text-xs bg-safeGreen-600 text-white px-2 py-0.5 rounded-full">0.00% 零受誘</span>
+                                </div>
+                                <p class="text-xs text-emerald-700 mt-1">開啟 0 次、點閱 0 次（較 115-1 各減少 1 次），全集團人數最多且零失誤。</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <div class="flex justify-between items-center font-bold text-sm text-emerald-900">
+                                    <span>土開公司（38人）</span>
+                                    <span class="text-xs bg-safeGreen-600 text-white px-2 py-0.5 rounded-full">0.00% 零受誘</span>
+                                </div>
+                                <p class="text-xs text-emerald-700 mt-1">開啟 0 次、點閱 0 次（較 115-1 各減少 1 次）。</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
+                                <div class="flex justify-between items-center font-bold text-sm text-navy-900">
+                                    <span>基隆分公司（540人）</span>
+                                    <span class="text-xs bg-cyber-500 text-white px-2 py-0.5 rounded-full">進步 (-1次)</span>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1">開啟 1 次(0.02%)、點閱 1 次(0.02%)，較前次各減 1 次。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100">
+                        <h3 class="text-base font-bold text-navy-900 mb-2 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amberWarn-500"></span>
+                            重點輔導（次數與比率偏高單位）
+                        </h3>
+                        <ul class="text-xs text-slate-600 space-y-1.5">
+                            <li class="flex items-start gap-1.5">
+                                <span class="text-amberWarn-600 font-bold">•</span>
+                                <span><strong>總公司</strong>：開啟 17 次(0.48%)、點閱 15 次(0.42%)，次數與開啟率皆最高（較前次 +10 / +8 次）。</span>
+                            </li>
+                            <li class="flex items-start gap-1.5">
+                                <span class="text-amberWarn-600 font-bold">•</span>
+                                <span><strong>臺中分公司</strong>：開啟與點閱各 7 次(0.22%)，較前次(0次)各增 7 次。</span>
+                            </li>
+                            <li class="flex items-start gap-1.5">
+                                <span class="text-amberWarn-600 font-bold">•</span>
+                                <span><strong>花蓮分公司</strong>：點閱率 0.45%（4次/88人）為全集團點閱比率最高。</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 完整數據統計表 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-bold text-navy-900 text-sm sm:text-base">港務集團各單位演練數據明細表（含 115-1 跨期差異）</h3>
+                    <span class="text-xs text-slate-500">註：同一信箱重複開啟或點選同一信件僅計 1 次</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-navy-900 text-white">
+                                <th class="py-3 px-4 font-semibold">公司別</th>
+                                <th class="py-3 px-3 text-right font-semibold">參演人數</th>
+                                <th class="py-3 px-3 text-right font-semibold">總信件數</th>
+                                <th class="py-3 px-3 text-right font-semibold">信件開啟次數<br><span class="text-[11px] font-normal text-sky-300">(較115-1差異)</span></th>
+                                <th class="py-3 px-3 text-right font-semibold">開啟比率</th>
+                                <th class="py-3 px-3 text-right font-semibold">點選連結/附件<br><span class="text-[11px] font-normal text-sky-300">(較115-1差異)</span></th>
+                                <th class="py-3 px-3 text-right font-semibold">點閱比率</th>
+                                <th class="py-3 px-3 text-right font-semibold">總點擊次數</th>
+                                <th class="py-3 px-4 text-right font-semibold">總點擊比率</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-bold text-navy-900">總公司</td>
+                                <td class="py-3 px-3 text-right">352</td>
+                                <td class="py-3 px-3 text-right text-slate-500">3,520</td>
+                                <td class="py-3 px-3 text-right font-bold text-amberWarn-600">17 <span class="text-xs bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded ml-1">+10</span></td>
+                                <td class="py-3 px-3 text-right font-bold text-amberWarn-600">0.48%</td>
+                                <td class="py-3 px-3 text-right font-bold text-amberWarn-600">15 <span class="text-xs bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded ml-1">+8</span></td>
+                                <td class="py-3 px-3 text-right">0.42%</td>
+                                <td class="py-3 px-3 text-right font-bold">32</td>
+                                <td class="py-3 px-4 text-right font-semibold">0.91%</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-bold text-navy-900">基隆分公司</td>
+                                <td class="py-3 px-3 text-right">540</td>
+                                <td class="py-3 px-3 text-right text-slate-500">5,400</td>
+                                <td class="py-3 px-3 text-right">1 <span class="text-xs bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">-1</span></td>
+                                <td class="py-3 px-3 text-right">0.02%</td>
+                                <td class="py-3 px-3 text-right">1 <span class="text-xs bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">-1</span></td>
+                                <td class="py-3 px-3 text-right">0.02%</td>
+                                <td class="py-3 px-3 text-right">2</td>
+                                <td class="py-3 px-4 text-right">0.04%</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-bold text-navy-900">臺中分公司</td>
+                                <td class="py-3 px-3 text-right">324</td>
+                                <td class="py-3 px-3 text-right text-slate-500">3,240</td>
+                                <td class="py-3 px-3 text-right font-semibold text-amberWarn-600">7 <span class="text-xs bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded ml-1">+7</span></td>
+                                <td class="py-3 px-3 text-right">0.22%</td>
+                                <td class="py-3 px-3 text-right font-semibold text-amberWarn-600">7 <span class="text-xs bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded ml-1">+7</span></td>
+                                <td class="py-3 px-3 text-right">0.22%</td>
+                                <td class="py-3 px-3 text-right font-semibold">14</td>
+                                <td class="py-3 px-4 text-right">0.43%</td>
+                            </tr>
+                            <tr class="bg-emerald-50/40 hover:bg-emerald-50">
+                                <td class="py-3 px-4 font-bold text-safeGreen-600 flex items-center gap-1.5">
+                                    高雄分公司 <span class="text-[10px] bg-safeGreen-600 text-white px-1.5 py-0.5 rounded">零失誤</span>
+                                </td>
+                                <td class="py-3 px-3 text-right">692</td>
+                                <td class="py-3 px-3 text-right text-slate-500">6,920</td>
+                                <td class="py-3 px-3 text-right font-bold text-safeGreen-600">0 <span class="text-xs bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">-1</span></td>
+                                <td class="py-3 px-3 text-right font-bold text-safeGreen-600">0.00%</td>
+                                <td class="py-3 px-3 text-right font-bold text-safeGreen-600">0 <span class="text-xs bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">-1</span></td>
+                                <td class="py-3 px-3 text-right font-bold text-safeGreen-600">0.00%</td>
+                                <td class="py-3 px-3 text-right font-bold text-safeGreen-600">0</td>
+                                <td class="py-3 px-4 text-right font-bold text-safeGreen-600">0.00%</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-bold text-navy-900">花蓮分公司</td>
+                                <td class="py-3 px-3 text-right">88</td>
+                                <td class="py-3 px-3 text-right text-slate-500">880</td>
+                                <td class="py-3 px-3 text-right font-semibold text-amberWarn-600">4 <span class="text-xs bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded ml-1">+2</span></td>
+                                <td class="py-3 px-3 text-right">0.45%</td>
+                                <td class="py-3 px-3 text-right font-bold text-amberWarn-600">4 <span class="text-xs bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded ml-1">+3</span></td>
+                                <td class="py-3 px-3 text-right font-bold text-amberWarn-600">0.45%</td>
+                                <td class="py-3 px-3 text-right font-semibold">8</td>
+                                <td class="py-3 px-4 text-right font-semibold">0.91%</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-bold text-navy-900">港勤公司</td>
+                                <td class="py-3 px-3 text-right">183</td>
+                                <td class="py-3 px-3 text-right text-slate-500">1,830</td>
+                                <td class="py-3 px-3 text-right font-semibold text-amberWarn-600">3 <span class="text-xs bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded ml-1">+3</span></td>
+                                <td class="py-3 px-3 text-right">0.16%</td>
+                                <td class="py-3 px-3 text-right font-semibold text-amberWarn-600">2 <span class="text-xs bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded ml-1">+2</span></td>
+                                <td class="py-3 px-3 text-right">0.11%</td>
+                                <td class="py-3 px-3 text-right">5</td>
+                                <td class="py-3 px-4 text-right">0.27%</td>
+                            </tr>
+                            <tr class="bg-emerald-50/40 hover:bg-emerald-50">
+                                <td class="py-3 px-4 font-bold text-safeGreen-600 flex items-center gap-1.5">
+                                    土開公司 <span class="text-[10px] bg-safeGreen-600 text-white px-1.5 py-0.5 rounded">零失誤</span>
+                                </td>
+                                <td class="py-3 px-3 text-right">38</td>
+                                <td class="py-3 px-3 text-right text-slate-500">380</td>
+                                <td class="py-3 px-3 text-right font-bold text-safeGreen-600">0 <span class="text-xs bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">-1</span></td>
+                                <td class="py-3 px-3 text-right font-bold text-safeGreen-600">0.00%</td>
+                                <td class="py-3 px-3 text-right font-bold text-safeGreen-600">0 <span class="text-xs bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">-1</span></td>
+                                <td class="py-3 px-3 text-right font-bold text-safeGreen-600">0.00%</td>
+                                <td class="py-3 px-3 text-right font-bold text-safeGreen-600">0</td>
+                                <td class="py-3 px-4 text-right font-bold text-safeGreen-600">0.00%</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-100 font-black text-navy-900 border-t-2 border-navy-900">
+                                <td class="py-3.5 px-4">全集團總計</td>
+                                <td class="py-3.5 px-3 text-right">2,217</td>
+                                <td class="py-3.5 px-3 text-right">22,170</td>
+                                <td class="py-3.5 px-3 text-right text-amberWarn-600">32 <span class="text-xs bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded ml-1">+19</span></td>
+                                <td class="py-3.5 px-3 text-right text-amberWarn-600">0.14%</td>
+                                <td class="py-3.5 px-3 text-right text-amberWarn-600">29 <span class="text-xs bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded ml-1">+17</span></td>
+                                <td class="py-3.5 px-3 text-right text-amberWarn-600">0.13%</td>
+                                <td class="py-3.5 px-3 text-right">61</td>
+                                <td class="py-3.5 px-4 text-right">0.28%</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: 高風險誘騙郵件類型分析 -->
+        <section id="phishing-types" class="scroll-mt-20">
+            <div class="mb-5">
+                <h2 class="text-xl sm:text-2xl font-bold text-navy-900 flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-cyber-500 rounded-full inline-block"></span>
+                    三、高風險誘騙郵件類型分析（港務集團受誘分布）
+                </h2>
+                <p class="text-sm text-slate-500 mt-1">「節慶團購優惠」與「系統登入異常通知」合計佔比達 70%，為同仁最易疏忽受誘之兩大社交工程陷阱</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 圓餅圖卡片 -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-navy-900">受誘信件類型佔比（總點擊 61 次）</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">其餘 4 封新聞/3C/公務調查信件在本集團均為 0 次受誘</p>
+                    </div>
+                    <div class="relative h-64 w-full my-4">
+                        <canvas id="phishingPieChart"></canvas>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+                        <strong class="text-navy-900">特徵解析：</strong> 誘騙信件多偽冒「福委會（<code class="text-rose-600">macdoload.com.tw</code>）」或「資訊安全中心（<code class="text-rose-600">threabs.net.tw</code>）」，利用同仁對團購優惠的興趣及對帳號異常的恐慌心理誘導點擊。
+                    </div>
+                </div>
+
+                <!-- 誘騙郵件明細排行卡片 -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">
+                    <h3 class="text-base font-bold text-navy-900 mb-2">測試信件受誘明細排行（共 10 封測試信）</h3>
+                    
+                    <!-- 第1名 -->
+                    <div class="p-3.5 rounded-xl border-2 border-amber-300 bg-amber-50/50">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 text-xs font-black bg-amberWarn-600 text-white rounded">TOP 1｜佔 54%</span>
+                                <span class="font-bold text-sm sm:text-base text-navy-900">01-【中秋節專案】合作廠商禮盒優惠及團購資訊</span>
+                            </div>
+                            <span class="text-xs font-bold text-amberWarn-600">開啟 17 次 ＋ 點閱 16 次 ＝ 33 次</span>
+                        </div>
+                        <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                            <span>偽冒寄件者：福委會活動通知 <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-rose-600">&lt;KEET@macdoload.com.tw&gt;</code></span>
+                            <span>夾帶附件：115年度中秋節合作廠商優惠一覽</span>
+                        </div>
+                    </div>
+
+                    <!-- 第2名 -->
+                    <div class="p-3.5 rounded-xl border border-sky-200 bg-sky-50/40">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 text-xs font-black bg-cyber-600 text-white rounded">TOP 2｜佔 16%</span>
+                                <span class="font-bold text-sm text-navy-900">02-系統登入異常通知</span>
+                            </div>
+                            <span class="text-xs font-bold text-cyber-600">開啟 6 次 ＋ 點閱 4 次 ＝ 10 次</span>
+                        </div>
+                        <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                            <span>偽冒寄件者：資訊安全中心 <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-rose-600">&lt;corp-sec@threabs.net.tw&gt;</code></span>
+                            <span>夾帶附件：更新操作說明</span>
+                        </div>
+                    </div>
+
+                    <!-- 第3名 -->
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 text-xs font-bold bg-slate-700 text-white rounded">TOP 3｜佔 10% (表標9%)</span>
+                                <span class="font-bold text-sm text-navy-900">03-每日健走集點活動，邀請同仁一起參與</span>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-700">開啟 3 次 ＋ 點閱 3 次 ＝ 6 次</span>
+                        </div>
+                        <div class="text-xs text-slate-500">偽冒寄件者：關懷中心 &lt;healthcenter@corpitservice.com.tw&gt;｜附件：活動辦法</div>
+                    </div>
+
+                    <!-- 第4名並列 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <div class="p-3 rounded-xl border border-slate-200 bg-white">
+                            <span class="inline-block px-2 py-0.5 text-[11px] font-bold bg-slate-200 text-slate-700 rounded mb-1">並列第4｜7% (4次)</span>
+                            <div class="font-bold text-xs text-navy-900 line-clamp-2">04-【ESG永續】自備瓶器享「指定大杯飲品第2件半價」</div>
+                            <div class="text-[11px] text-slate-500 mt-1">開啟2 / 點閱2（偽冒50活動小組）</div>
+                        </div>
+                        <div class="p-3 rounded-xl border border-slate-200 bg-white">
+                            <span class="inline-block px-2 py-0.5 text-[11px] font-bold bg-slate-200 text-slate-700 rounded mb-1">並列第4｜7% (4次)</span>
+                            <div class="font-bold text-xs text-navy-900 line-clamp-2">05-【限額報名】2026城市路跑開放報名！早鳥優惠中</div>
+                            <div class="text-[11px] text-slate-500 mt-1">開啟2 / 點閱2（偽冒活動報名網）</div>
+                        </div>
+                        <div class="p-3 rounded-xl border border-slate-200 bg-white">
+                            <span class="inline-block px-2 py-0.5 text-[11px] font-bold bg-slate-200 text-slate-700 rounded mb-1">並列第4｜7% (4次)</span>
+                            <div class="font-bold text-xs text-navy-900 line-clamp-2">06-重要通知：關於您的會員申請進度更新</div>
+                            <div class="text-[11px] text-slate-500 mt-1">開啟2 / 點閱2（偽冒系統通知）</div>
+                        </div>
+                    </div>
+
+                    <!-- 0次受誘信件說明 -->
+                    <div class="p-2.5 rounded-lg bg-emerald-50/60 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
+                        <span class="font-bold shrink-0">✓ 零受誘（0次）：</span>
+                        <span>「喪屍煙彈已列一級毒品」、「致癌油最新/新增667業者」、「注意，您的IG個資可能已遭外洩」、「數位軟體工具使用調查」。</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: 受誘人員名冊明細 (含互動篩選器) -->
+        <section id="roster" class="scroll-mt-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-navy-900 flex items-center gap-2">
+                        <span class="w-1.5 h-6 bg-cyber-500 rounded-full inline-block"></span>
+                        四、受誘人員名冊明細（共 30 人）
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">依交通部統計方式，同一受測信箱開啟或點選多封測試信件均紀錄為 1 人（其中 2 人開啟並點選兩封）</p>
+                </div>
+
+                <!-- 互動篩選按鈕群組 -->
+                <div class="flex flex-wrap gap-1.5 no-print" id="rosterFilters">
+                    <button onclick="filterRoster('ALL')" data-filter="ALL" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-white shadow-sm transition cursor-pointer">
+                        全部 (30)
+                    </button>
+                    <button onclick="filterRoster('總公司')" data-filter="總公司" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                        總公司 (16)
+                    </button>
+                    <button onclick="filterRoster('基隆分公司')" data-filter="基隆分公司" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                        基隆分公司 (1)
+                    </button>
+                    <button onclick="filterRoster('臺中分公司')" data-filter="臺中分公司" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                        臺中分公司 (6)
+                    </button>
+                    <button onclick="filterRoster('花蓮分公司')" data-filter="花蓮分公司" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                        花蓮分公司 (4)
+                    </button>
+                    <button onclick="filterRoster('港勤公司')" data-filter="港勤公司" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                        港勤公司 (3)
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto max-h-[460px]">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead class="sticky top-0 bg-navy-900 text-white z-10">
+                            <tr>
+                                <th class="py-3 px-4 font-semibold w-14">序號</th>
+                                <th class="py-3 px-4 font-semibold">公司別</th>
+                                <th class="py-3 px-4 font-semibold">一級單位</th>
+                                <th class="py-3 px-4 font-semibold">姓名（去識別化）</th>
+                                <th class="py-3 px-4 text-center font-semibold">信件開啟</th>
+                                <th class="py-3 px-4 text-center font-semibold">點選連結與開啟附件</th>
+                                <th class="py-3 px-4 font-semibold">備註說明</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rosterTableBody" class="divide-y divide-slate-200">
+                            <!-- 由 JavaScript 動態渲染 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center text-xs text-slate-500">
+                    <span id="rosterCountText">顯示全部 30 筆受誘人員紀錄</span>
+                    <span>高雄分公司、土開公司本次受誘人數為 0 人</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: 後續處置、懲處規範與防範自檢 -->
+        <section id="action-plan" class="scroll-mt-20">
+            <div class="mb-5">
+                <h2 class="text-xl sm:text-2xl font-bold text-navy-900 flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-cyber-500 rounded-full inline-block"></span>
+                    五、後續處置擬辦、懲處規範與同仁防範自檢
+                </h2>
+                <p class="text-sm text-slate-500 mt-1">依據《臺灣港務股份有限公司電子郵件管理要點》及資訊處簽辦核定事項辦理</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左側：累進懲處機制卡片 (5欄) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold text-navy-900">受誘懲處機制（管理要點第5點第3款）</h3>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">累進處分</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                            隨意打開來路不明電子郵件，致於社交工程演練中受誘或產生電腦中毒情形，依下列規定辦理：
+                        </p>
+
+                        <div class="space-y-3">
+                            <!-- 第1次 -->
+                            <div class="p-4 rounded-xl bg-amber-50/80 border-l-4 border-amberWarn-500">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-black uppercase tracking-wider text-amberWarn-600">第 1 次受誘（首次）</span>
+                                    <span class="text-xs font-bold bg-amber-200/70 text-amber-900 px-2 py-0.5 rounded">書面檢討</span>
+                                </div>
+                                <div class="text-base font-black text-navy-900 mt-1">應手寫 <span class="text-amberWarn-600 text-lg">600 字</span> 心得報告</div>
+                            </div>
+
+                            <!-- 第2次 -->
+                            <div class="p-4 rounded-xl bg-orange-50/90 border-l-4 border-orange-500">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-black uppercase tracking-wider text-orange-600">第 2 次受誘</span>
+                                    <span class="text-xs font-bold bg-orange-200/70 text-orange-900 px-2 py-0.5 rounded">加重檢討</span>
+                                </div>
+                                <div class="text-base font-black text-navy-900 mt-1">應手寫 <span class="text-orange-600 text-lg">1,200 字</span> 心得報告</div>
+                            </div>
+
+                            <!-- 第3次以上 -->
+                            <div class="p-4 rounded-xl bg-rose-50/90 border-l-4 border-rose-600">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-black uppercase tracking-wider text-rose-600">連續 3 次（含）以上受誘</span>
+                                    <span class="text-xs font-bold bg-rose-200/80 text-rose-900 px-2 py-0.5 rounded">停權 ＋ 考成</span>
+                                </div>
+                                <div class="text-base font-black text-navy-900 mt-1">
+                                    停止信箱使用權利 <span class="text-rose-600 text-lg">1 個月</span>，並列入<span class="text-rose-600">年度考成參考</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        * 停止使用信箱期間之一切損失或業務紛爭由使用者自行負責；如確有影響業務推動之虞，得敘明影響及具體改善方法簽請資通安全長或資訊長同意免予停權。
+                    </div>
+                </div>
+
+                <!-- 右側：行政處置擬辦 & 互動防範自檢清單 (7欄) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- 行政處置擬辦事項 -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                        <h3 class="text-base font-bold text-navy-900 mb-3 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-cyber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                            </svg>
+                            資訊處後續行政處置擬辦事項（4大行動）
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="font-bold text-cyber-600 mb-1">01｜函轉演練報告參閱</div>
+                                <p class="text-slate-600 text-xs leading-relaxed">將交通部演練結果報告函轉總公司一級單位、各分公司及子公司（港勤、土開）參閱檢討。</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="font-bold text-cyber-600 mb-1">02｜通知繳交心得並副知主管</div>
+                                <p class="text-slate-600 text-xs leading-relaxed">由總、分公司資訊處以 E-mail 通知受誘人員依規繳交心得報告，並<strong>副知單位主管加強輔導</strong>。</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="font-bold text-cyber-600 mb-1">03｜納入年度資安通識訓練</div>
+                                <p class="text-slate-600 text-xs leading-relaxed">115 年度一般人員（含主管）資通安全通識教育訓練，已將「社交工程防範」納入課程主題持續宣導。</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="font-bold text-cyber-600 mb-1">04｜自辦演練納入高風險題材</div>
+                                <p class="text-slate-600 text-xs leading-relaxed">將本次受誘最高之「禮盒優惠/團購資訊」及「系統登入異常通知」類型，納入本公司<strong>自辦演練</strong>密集測試。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 互動式資安自檢清單 -->
+                    <div class="bg-navy-900 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                                    全體同仁電子郵件防範自檢清單（互動核對）
+                                </h3>
+                                <p class="text-xs text-sky-200 mt-0.5">依《電子郵件管理要點》第4點及本次宣導函稿製作，點擊項目確認完成自檢</p>
+                            </div>
+                            <span id="checklistProgress" class="text-xs font-bold bg-cyber-500/30 border border-sky-400/40 text-sky-200 px-3 py-1 rounded-full">
+                                已確認 0 / 5 項
+                            </span>
+                        </div>
+
+                        <div class="space-y-2.5 text-xs sm:text-sm" id="securityChecklist">
+                            <label class="flex items-start gap-3 p-3 rounded-xl bg-white/10 hover:bg-white/15 transition cursor-pointer select-none">
+                                <input type="checkbox" onchange="updateChecklist()" class="mt-0.5 w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                                <span><strong>核對真實寄件者網域：</strong>開啟前先檢查顯示名稱與實際 E-mail 網域是否為公務系統或正常往來對象，警惕拼字偽冒（如 <code class="text-amber-300">macdoload.com.tw</code>、<code class="text-amber-300">threabs.net.tw</code>）。</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-xl bg-white/10 hover:bg-white/15 transition cursor-pointer select-none">
+                                <input type="checkbox" onchange="updateChecklist()" class="mt-0.5 w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                                <span><strong>關閉預覽窗格並採純文字閱讀：</strong>確實關閉郵件瀏覽器之「預覽窗格」，設定以「純文字」方式閱讀，防止自動下載圖片觸發追蹤或惡意程式。</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-xl bg-white/10 hover:bg-white/15 transition cursor-pointer select-none">
+                                <input type="checkbox" onchange="updateChecklist()" class="mt-0.5 w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                                <span><strong>不開啟非公務及可疑附件/連結：</strong>對團購優惠、中獎通知、帳號異常等非公務或未經查證郵件，切勿好奇點選連結或下載附件，應立即刪除。</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-xl bg-white/10 hover:bg-white/15 transition cursor-pointer select-none">
+                                <input type="checkbox" onchange="updateChecklist()" class="mt-0.5 w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                                <span><strong>嚴禁恣意轉寄可疑郵件：</strong>轉寄釣魚信件導致他人開啟或點閱，<strong>將一併列入轉寄者之受誘紀錄</strong>；群組寄信應使用密件副本（BCC）。</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-xl bg-white/10 hover:bg-white/15 transition cursor-pointer select-none">
+                                <input type="checkbox" onchange="updateChecklist()" class="mt-0.5 w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                                <span><strong>禁止設定自動轉寄至外部信箱：</strong>公務信箱禁止設定全數自動轉寄至外部個人電子郵件信箱，亦不得於公司網路使用非公司授權信箱收發信件。</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 Footer -->
+    <footer class="bg-navy-950 text-slate-400 py-8 px-4 sm:px-6 lg:px-8 mt-12 border-t border-navy-800">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div>
+                <p class="font-bold text-slate-200">臺灣港務股份有限公司 資訊處｜資通安全執行摘要</p>
+                <p class="mt-1">資料來源：交通部交科字第1155015907號函、交通部115S2演練報告、本公司電子郵件管理要點及總收文1150212645號簽稿。</p>
+            </div>
+            <div class="text-slate-400 sm:text-right">
+                <p>資安警覺・人人有責</p>
+                <p class="mt-0.5">疑慮郵件通報窗口：總、分公司資訊處</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript 互動與圖表邏輯 -->
+    <script>
+        // ==========================================
+        // 1. 受誘人員名冊資料（完整 30 筆，統一補齊「○」去識別化格式）
+        // ==========================================
+        const rosterData = [
+            { id: 1, company: '總公司', dept: '企劃處', name: '陳○潔', opened: true, clicked: true, note: '' },
+            { id: 2, company: '總公司', dept: '企劃處', name: '葉○宏', opened: true, clicked: true, note: '' },
+            { id: 3, company: '總公司', dept: '職業安全衛生處', name: '陳○瑋', opened: true, clicked: true, note: '' },
+            { id: 4, company: '總公司', dept: '會計處', name: '王○婷', opened: true, clicked: true, note: '' },
+            { id: 5, company: '總公司', dept: '會計處', name: '盧○潔', opened: true, clicked: true, note: '' },
+            { id: 6, company: '總公司', dept: '港棧管理處', name: '張○莉', opened: true, clicked: true, note: '' },
+            { id: 7, company: '總公司', dept: '職業安全衛生處', name: '鍾○庭', opened: true, clicked: true, note: '' },
+            { id: 8, company: '總公司', dept: '財務處', name: '陳○婷', opened: true, clicked: true, note: '' },
+            { id: 9, company: '總公司', dept: '資訊處', name: '陳○漢', opened: true, clicked: true, note: '開啟並點選兩封' },
+            { id: 10, company: '總公司', dept: '資訊處', name: '陳○竹', opened: true, clicked: true, note: '' },
+            { id: 11, company: '總公司', dept: '工程處', name: '林○豪', opened: true, clicked: true, note: '' },
+            { id: 12, company: '總公司', dept: '政風處', name: '吳○璋', opened: true, clicked: true, note: '' },
+            { id: 13, company: '總公司', dept: '秘書處', name: '陳○綺', opened: true, clicked: true, note: '' },
+            { id: 14, company: '總公司', dept: '秘書處', name: '王○亨', opened: true, clicked: true, note: '' },
+            { id: 15, company: '總公司', dept: '秘書處(北辦)', name: '吳○萱', opened: true, clicked: false, note: '僅開啟信件' },
+            { id: 16, company: '總公司', dept: '董事會', name: '李○瑩', opened: true, clicked: false, note: '僅開啟信件' },
+            { id: 17, company: '基隆分公司', dept: '臺北港營運處', name: '陳○文', opened: true, clicked: true, note: '' },
+            { id: 18, company: '臺中分公司', dept: '維護管理處', name: '張○○', opened: true, clicked: true, note: '' },
+            { id: 19, company: '臺中分公司', dept: '秘書處', name: '王○菱', opened: true, clicked: true, note: '' },
+            { id: 20, company: '臺中分公司', dept: '資訊處', name: '薛○程', opened: true, clicked: true, note: '' },
+            { id: 21, company: '臺中分公司', dept: '維護管理處', name: '張○佑', opened: true, clicked: true, note: '開啟並點選兩封' },
+            { id: 22, company: '臺中分公司', dept: '秘書處', name: '林○懷', opened: true, clicked: true, note: '' },
+            { id: 23, company: '臺中分公司', dept: '港務處', name: '王○智', opened: true, clicked: true, note: '' },
+            { id: 24, company: '花蓮分公司', dept: '港務處', name: '林○宙', opened: true, clicked: true, note: '' },
+            { id: 25, company: '花蓮分公司', dept: '業務處', name: '鄧○元', opened: true, clicked: true, note: '' },
+            { id: 26, company: '花蓮分公司', dept: '行政處', name: '陳○廷', opened: true, clicked: true, note: '' },
+            { id: 27, company: '花蓮分公司', dept: '行政處', name: '張○文', opened: true, clicked: true, note: '' },
+            { id: 28, company: '港勤公司', dept: '船員科', name: '邱○鳳', opened: true, clicked: true, note: '' },
+            { id: 29, company: '港勤公司', dept: '船機科', name: '李○民', opened: true, clicked: true, note: '' },
+            { id: 30, company: '港勤公司', dept: '會計科', name: '王○蓁', opened: true, clicked: false, note: '僅開啟信件' }
+        ];
+
+        // 渲染受誘人員名冊表格
+        function renderRoster(filterCompany = 'ALL') {
+            const tbody = document.getElementById('rosterTableBody');
+            const countText = document.getElementById('rosterCountText');
+            const filtered = filterCompany === 'ALL'
+                ? rosterData
+                : rosterData.filter(item => item.company === filterCompany);
+
+            tbody.innerHTML = filtered.map((person, idx) => {
+                const isDouble = person.note.includes('兩封');
+                return `
+                    <tr class="hover:bg-slate-50 transition ${isDouble ? 'bg-amber-50/40' : ''}">
+                        <td class="py-2.5 px-4 text-slate-400 font-mono text-xs">${String(idx + 1).padStart(2, '0')}</td>
+                        <td class="py-2.5 px-4 font-semibold text-navy-900">${person.company}</td>
+                        <td class="py-2.5 px-4 text-slate-600">${person.dept}</td>
+                        <td class="py-2.5 px-4 font-bold text-slate-800">${person.name}</td>
+                        <td class="py-2.5 px-4 text-center">
+                            ${person.opened ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">○</span>' : '-'}
+                        </td>
+                        <td class="py-2.5 px-4 text-center">
+                            ${person.clicked ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-rose-100 text-rose-700 font-bold text-xs">○</span>' : '<span class="text-slate-300">-</span>'}
+                        </td>
+                        <td class="py-2.5 px-4 text-xs">
+                            ${person.note
+                                ? `<span class="px-2 py-0.5 rounded font-semibold ${isDouble ? 'bg-amber-200/80 text-amber-900' : 'bg-slate-100 text-slate-600'}">${person.note}</span>`
+                                : '<span class="text-slate-300">—</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            countText.textContent = filterCompany === 'ALL'
+                ? `顯示全部 ${filtered.length} 筆受誘人員紀錄`
+                : `篩選「${filterCompany}」：共 ${filtered.length} 筆受誘人員紀錄`;
+        }
+
+        // 篩選按鈕切換邏輯
+        function filterRoster(company) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === company) {
+                    btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'hover:bg-slate-100');
+                    btn.classList.add('bg-navy-900', 'text-white', 'shadow-sm');
+                } else {
+                    btn.classList.remove('bg-navy-900', 'text-white', 'shadow-sm');
+                    btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'hover:bg-slate-100');
+                }
+            });
+            renderRoster(company);
+        }
+
+        // ==========================================
+        // 2. 互動自檢清單進度計算
+        // ==========================================
+        function updateChecklist() {
+            const checkboxes = document.querySelectorAll('#securityChecklist input[type="checkbox"]');
+            const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const badge = document.getElementById('checklistProgress');
+            badge.textContent = `已確認 ${checkedCount} / ${checkboxes.length} 項`;
+            if (checkedCount === checkboxes.length) {
+                badge.classList.remove('bg-cyber-500/30', 'text-sky-200', 'border-sky-400/40');
+                badge.classList.add('bg-safeGreen-600', 'text-white', 'border-emerald-400');
+                badge.textContent = `✓ 已全數完成自檢 (${checkedCount}/${checkboxes.length})`;
+            } else {
+                badge.classList.add('bg-cyber-500/30', 'text-sky-200', 'border-sky-400/40');
+                badge.classList.remove('bg-safeGreen-600', 'text-white', 'border-emerald-400');
+            }
+        }
+
+        // ==========================================
+        // 3. Chart.js 視覺化圖表初始化
+        // ==========================================
+        let unitChartInstance = null;
+
+        const unitLabels = ['總公司', '基隆分公司', '臺中分公司', '高雄分公司', '花蓮分公司', '港勤公司', '土開公司'];
+        const unitDatasets = {
+            open: {
+                s2: [17, 1, 7, 0, 4, 3, 0],
+                s1: [7, 2, 0, 1, 2, 0, 1],
+                labelS2: '115年第2次（信件開啟次數）',
+                labelS1: '115年第1次（信件開啟次數）'
+            },
+            click: {
+                s2: [15, 1, 7, 0, 4, 2, 0],
+                s1: [7, 2, 0, 1, 1, 0, 1],
+                labelS2: '115年第2次（點選連結/開啟附件次數）',
+                labelS1: '115年第1次（點選連結/開啟附件次數）'
+            }
+        };
+
+        function initCharts() {
+            Chart.defaults.font.family = '"Noto Sans TC", sans-serif';
+            Chart.defaults.color = '#475569';
+
+            // 圖表一：各單位 115-2 vs 115-1 長條圖
+            const ctxUnit = document.getElementById('unitComparisonChart').getContext('2d');
+            unitChartInstance = new Chart(ctxUnit, {
+                type: 'bar',
+                data: {
+                    labels: unitLabels,
+                    datasets: [
+                        {
+                            label: unitDatasets.open.labelS2,
+                            data: unitDatasets.open.s2,
+                            backgroundColor: '#0F2942',
+                            borderRadius: 6,
+                            barPercentage: 0.75,
+                            categoryPercentage: 0.65
+                        },
+                        {
+                            label: unitDatasets.open.labelS1,
+                            data: unitDatasets.open.s1,
+                            backgroundColor: '#38BDF8',
+                            borderRadius: 6,
+                            barPercentage: 0.75,
+                            categoryPercentage: 0.65
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { usePointStyle: true, padding: 16, font: { weight: '600', size: 12 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0F2942',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.dataset.label}：${context.parsed.y} 次`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 2, precision: 0 },
+                            grid: { color: '#E2E8F0' },
+                            title: { display: true, text: '次數（次）', font: { size: 11, weight: '600' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { weight: '600' } }
+                        }
+                    }
+                }
+            });
+
+            // 圖表二：誘騙郵件類型佔比環圈圖
+            const ctxPie = document.getElementById('phishingPieChart').getContext('2d');
+            new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        '01-中秋節禮盒團購優惠 (54%)',
+                        '02-系統登入異常通知 (16%)',
+                        '03-每日健走集點活動 (10%)',
+                        '04-ESG自備瓶飲品半價 (7%)',
+                        '05-2026城市路跑報名 (7%)',
+                        '06-會員申請進度更新 (7%)'
+                    ],
+                    datasets: [{
+                        data: [33, 10, 6, 4, 4, 4],
+                        backgroundColor: [
+                            '#D97706', // 琥珀警示主色 (54%)
+                            '#0284C7', // 科技青 (16%)
+                            '#0F2942', // 深海藍 (10%)
+                            '#10B981', // 綠 (7%)
+                            '#6366F1', // 靛藍 (7%)
+                            '#8B5CF6'  // 紫 (7%)
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF',
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 10,
+                                font: { size: 11, weight: '500' }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0F2942',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed;
+                                    const pct = Math.round((val / 61) * 100);
+                                    return ` 合計 ${val} 次（約佔 ${pct}%）`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 切換單位圖表維度（開啟 vs 點閱）
+        function switchUnitChart(mode) {
+            const btnOpen = document.getElementById('btnChartOpen');
+            const btnClick = document.getElementById('btnChartClick');
+
+            if (mode === 'open') {
+                btnOpen.className = 'px-3 py-1.5 rounded-md bg-navy-900 text-white shadow-sm transition cursor-pointer';
+                btnClick.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:text-navy-900 transition cursor-pointer';
+            } else {
+                btnClick.className = 'px-3 py-1.5 rounded-md bg-navy-900 text-white shadow-sm transition cursor-pointer';
+                btnOpen.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:text-navy-900 transition cursor-pointer';
+            }
+
+            const selected = unitDatasets[mode];
+            unitChartInstance.data.datasets[0].label = selected.labelS2;
+            unitChartInstance.data.datasets[0].data = selected.s2;
+            unitChartInstance.data.datasets[1].label = selected.labelS1;
+            unitChartInstance.data.datasets[1].data = selected.s1;
+            unitChartInstance.update();
+        }
+
+        // 頁面載入完成後初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            renderRoster('ALL');
+            initCharts();
+        });
+    </script>
+</body>
+</html>
